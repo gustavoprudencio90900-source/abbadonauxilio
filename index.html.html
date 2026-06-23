@@ -1,0 +1,1410 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abbadon V2 - Auxílio</title>
+    <style>
+        :root {
+            --bg-color: #050507;
+            --panel-bg: #0d0d12;
+            --primary: #ff1a1a;
+            --primary-dim: #990000;
+            --text: #ffffff;
+            --text-dim: #a0a0ac;
+            --border: #261111;
+            --lock-bg: rgba(13, 13, 18, 0.9);
+            --success: #00ff88;
+            --warning: #ffcc00;
+            --error: #ff4444;
+            --info: #00ccff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
+        html { font-size: clamp(14px, 2.5vw, 16px); }
+        body { background-color: var(--bg-color); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: clamp(10px, 3vw, 20px); background-image: radial-gradient(circle at center, #1a0505 0%, #050507 100%); }
+
+        /* TOAST NOTIFICATIONS */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 200000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: min(320px, 90vw);
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 14px 18px;
+            color: var(--text);
+            font-size: 13px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--error); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.info { border-left-color: var(--info); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100%); } }
+
+        /* LOADING SPINNER */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .login-container { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: clamp(20px, 5vw, 30px); width: 100%; max-width: 400px; text-align: center; box-shadow: 0 0 30px rgba(255, 26, 26, 0.15); animation: fadeInUp 0.5s ease; }
+        .login-container h1 { color: var(--primary); font-size: clamp(24px, 8vw, 32px); margin-bottom: 25px; letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 0 15px rgba(255, 26, 26, 0.6); }
+
+        .input-group input { width: 100%; padding: 14px; background: #14141a; border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 14px; text-align: center; outline: none; margin-bottom: 20px; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(255, 26, 26, 0.3); }
+        .input-group input.error { border-color: var(--error); box-shadow: 0 0 10px rgba(255, 68, 68, 0.4); animation: shake 0.4s ease; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+
+        .main-panel { display: none; width: 100%; max-width: 520px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 14px; padding: clamp(15px, 4vw, 25px); box-shadow: 0 0 40px rgba(255, 26, 26, 0.1); animation: fadeInUp 0.5s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .key-info-header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-dim); margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+        .key-info-header span b { color: var(--primary); }
+
+        .header-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+        .btn-sair { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 6px 12px; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer; text-transform: uppercase; transition: 0.2s; }
+        .btn-sair:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 8px rgba(255, 26, 26, 0.2); }
+
+        .btn-config {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 6px 10px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-config:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 8px rgba(255, 26, 26, 0.2); transform: rotate(30deg); }
+
+        .config-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .config-modal.active { display: flex; }
+
+        .config-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            width: 90%;
+            max-width: 380px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(255, 26, 26, 0.2);
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .config-box h2 {
+            color: var(--primary);
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .config-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .config-close:hover { color: var(--primary); }
+
+        .config-section-title {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 20px 0 12px 0;
+            display: flex;
+            align-items: center;
+        }
+        .config-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); margin-left: 10px; }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .color-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .color-btn:hover { transform: scale(1.1); box-shadow: 0 0 15px currentColor; }
+        .color-btn.active { border-color: #fff; box-shadow: 0 0 20px currentColor; }
+        .color-btn.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .btn-discord {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%);
+            color: #fff;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn-discord:hover {
+            background: linear-gradient(135deg, #6b7af0 0%, #5865F2 100%);
+            box-shadow: 0 0 20px rgba(88, 101, 242, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-discord svg { width: 20px; height: 20px; fill: #fff; }
+
+        #blackoutOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 99999;
+            cursor: not-allowed;
+        }
+
+        .panel-title { text-align: center; color: var(--primary); font-size: clamp(28px, 8vw, 36px); letter-spacing: 6px; margin-bottom: 25px; text-transform: uppercase; text-shadow: 0 0 20px rgba(255, 26, 26, 0.5); font-weight: 800; }
+        .section-title { font-size: 13px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; margin: 25px 0 15px 0; display: flex; align-items: center; }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); margin-left: 10px; }
+
+        .premium-feature { position: relative; }
+        .advanced-locked .premium-feature::before { content: "🔒 REQUISITA PLANO ADVANCED"; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--lock-bg); color: #ff3333; font-size: 11px; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #3a1111; z-index: 10; letter-spacing: 1px; }
+
+        .switch-container { background: #111116; padding: 14px 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border: 1px solid transparent; transition: 0.2s; }
+        .switch-container:hover { border-color: #221414; }
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; flex-shrink: 0; margin-left: 10px; }
+        .switch input { display: none; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #222; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #aaa; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); box-shadow: 0 0 8px rgba(255, 26, 26, 0.4); }
+        input:checked + .slider:before { transform: translateX(22px); background-color: #fff; }
+
+        .game-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 15px; }
+        .btn { display: block; width: 100%; padding: 14px; background: var(--primary); color: #fff; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; position: relative; overflow: hidden; }
+        .btn:hover { background: var(--primary-dim); box-shadow: 0 0 15px rgba(255, 26, 26, 0.4); }
+        .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-game { padding: 14px; background: #14141a; border: 1px solid var(--border); color: #fff; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s; position: relative; }
+        .btn-game:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 10px rgba(255, 26, 26, 0.2); }
+
+        .logs-wrapper { margin-top: 30px; background: #060608; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+        .logs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+        .logs-title { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+        .logs-actions { display: flex; gap: 6px; }
+        .logs-actions button {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 4px 8px;
+            font-size: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.2s;
+        }
+        .logs-actions button:hover { border-color: var(--primary); color: var(--primary); }
+        .logs-box { height: clamp(120px, 25vh, 180px); overflow-y: auto; font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; display: flex; flex-direction: column; gap: 5px; padding-right: 4px; }
+        .logs-box::-webkit-scrollbar { width: 6px; }
+        .logs-box::-webkit-scrollbar-track { background: #0a0a0f; border-radius: 3px; }
+        .logs-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        .logs-box::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+        .log-entry { border-left: 2px solid var(--primary); padding-left: 8px; color: #c0c0cc; line-height: 1.4; }
+        .log-entry.success { border-left-color: var(--success); color: #aaffcc; }
+        .log-entry.error { border-left-color: var(--error); color: #ffaaaa; }
+        .log-entry.warning { border-left-color: var(--warning); color: #ffeeaa; }
+        .log-entry.info { border-left-color: var(--info); color: #aaddff; }
+        .log-entry .timestamp { color: #70707c; margin-right: 6px; }
+
+        .btn-limpar { 
+            background: linear-gradient(135deg, #ff6600 0%, #ff3300 100%); 
+            border: 2px solid #ff8844; 
+            color: #fff; 
+            padding: 6px 12px; 
+            font-size: 11px; 
+            font-weight: bold; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            text-transform: uppercase; 
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 102, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            letter-spacing: 1px;
+        }
+        .btn-limpar:hover { 
+            background: linear-gradient(135deg, #ff7722 0%, #ff4400 100%); 
+            border-color: #ffaa66; 
+            box-shadow: 0 0 25px rgba(255, 102, 0, 0.6), 0 0 40px rgba(255, 102, 0, 0.3);
+            transform: translateY(-1px);
+        }
+        .btn-limpar:active { transform: translateY(1px); box-shadow: 0 0 10px rgba(255, 102, 0, 0.4); }
+
+        /* ===== GERADOR DE SENSIBILIDADE ===== */
+        .sensi-generator {
+            background: #111116;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 10px;
+        }
+        .sensi-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .sensi-row label {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            margin-bottom: 6px;
+        }
+        .sensi-select {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            background: #14141a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+        .sensi-select:focus { border-color: var(--primary); }
+        .sensi-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .sensi-result {
+            display: none;
+            margin-top: 15px;
+            background: #0a0a0f;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .sensi-result.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .sensi-result h3 {
+            color: var(--primary);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sensi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px;
+        }
+        .sensi-item {
+            background: #14141a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .sensi-item:hover { border-color: var(--primary); }
+        .sensi-item span {
+            display: block;
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .sensi-item b {
+            display: block;
+            font-size: 20px;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(255, 26, 26, 0.4);
+        }
+
+        .btn-gerar-sensi {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dim) 100%);
+            color: #fff;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+            transition: 0.3s;
+            margin-top: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-gerar-sensi:hover {
+            box-shadow: 0 0 20px rgba(255, 26, 26, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-gerar-sensi:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        .btn-copiar-sensi {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 11px;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+        .btn-copiar-sensi:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .sensi-device-tag {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+            padding: 6px;
+            background: #14141a;
+            border-radius: 4px;
+        }
+        .sensi-device-tag b { color: var(--primary); }
+
+        .sensi-presets {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .sensi-presets-title {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .preset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .preset-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #14141a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .preset-item button {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 4px 8px;
+            font-size: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .preset-item button:hover { border-color: var(--primary); color: var(--primary); }
+        .preset-item button.delete:hover { border-color: var(--error); color: var(--error); }
+        .preset-empty { color: #70707c; font-size: 11px; font-style: italic; }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 480px) {
+            .key-info-header { flex-direction: column; align-items: flex-start; }
+            .header-buttons { width: 100%; justify-content: flex-start; }
+            .panel-title { letter-spacing: 3px; }
+            .game-buttons { grid-template-columns: 1fr; }
+            .color-grid { grid-template-columns: repeat(5, 1fr); }
+            .logs-header { flex-direction: column; align-items: flex-start; }
+        }
+        @media (max-width: 360px) {
+            .header-buttons { flex-direction: column; align-items: stretch; }
+            .header-buttons > * { width: 100%; justify-content: center; }
+            .sensi-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (min-width: 768px) {
+            .main-panel { max-width: 600px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div id="blackoutOverlay"></div>
+
+    <div class="config-modal" id="configModal">
+        <div class="config-box" style="position: relative;">
+            <button class="config-close" onclick="fecharConfig()">&times;</button>
+            <h2>⚙ Configurações</h2>
+
+            <div class="config-section-title">Tema de Cores</div>
+            <div class="color-grid" id="colorGrid">
+                <button class="color-btn active" style="background: #ff1a1a; color: #ff1a1a;" data-color="#ff1a1a" onclick="mudarCor('#ff1a1a', this)" title="Vermelho"></button>
+                <button class="color-btn" style="background: #00ff88; color: #00ff88;" data-color="#00ff88" onclick="mudarCor('#00ff88', this)" title="Verde Neon"></button>
+                <button class="color-btn" style="background: #00ccff; color: #00ccff;" data-color="#00ccff" onclick="mudarCor('#00ccff', this)" title="Ciano"></button>
+                <button class="color-btn" style="background: #ff00ff; color: #ff00ff;" data-color="#ff00ff" onclick="mudarCor('#ff00ff', this)" title="Magenta"></button>
+                <button class="color-btn" style="background: #ffcc00; color: #ffcc00;" data-color="#ffcc00" onclick="mudarCor('#ffcc00', this)" title="Amarelo"></button>
+                <button class="color-btn" style="background: #ff6600; color: #ff6600;" data-color="#ff6600" onclick="mudarCor('#ff6600', this)" title="Laranja"></button>
+                <button class="color-btn" style="background: #a855f7; color: #a855f7;" data-color="#a855f7" onclick="mudarCor('#a855f7', this)" title="Roxo"></button>
+                <button class="color-btn" style="background: #00ffff; color: #00ffff;" data-color="#00ffff" onclick="mudarCor('#00ffff', this)" title="Azul Claro"></button>
+                <button class="color-btn" style="background: #ff3366; color: #ff3366;" data-color="#ff3366" onclick="mudarCor('#ff3366', this)" title="Rosa"></button>
+                <button class="color-btn" style="background: #39ff14; color: #39ff14;" data-color="#39ff14" onclick="mudarCor('#39ff14', this)" title="Verde Limão"></button>
+            </div>
+
+            <div class="config-section-title">Comunidade</div>
+            <button class="btn-discord" onclick="irDiscordDono()">
+                <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                Discord do Dono
+            </button>
+
+            <div class="config-section-title">Desenvolvido por</div>
+            <button class="btn-discord" style="background: linear-gradient(135deg, #7289DA 0%, #4E5D94 100%); margin-top: 0;" onclick="irDiscordDev()">
+                <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                Discord do Desenvolvedor
+            </button>
+        </div>
+    </div>
+
+    <div class="login-container" id="loginScreen">
+        <h1>ABBADON MODZ</h1>
+        <div class="input-group">
+            <input type="text" id="keyInput" placeholder="INSIRA SUA KEY DE ESTOQUE">
+        </div>
+        <button class="btn" id="btnLogin" onclick="validarChave()">Ativar e Entrar</button>
+    </div>
+
+    <div class="main-panel" id="mainPanel">
+        <div class="key-info-header">
+            <span>Plano: <b id="infoDuracao">--</b></span>
+            <span>Expira: <b id="infoExpiracao">--/--</b></span>
+            <div class="header-buttons">
+                <button class="btn-limpar" onclick="limparLogs()" title="Limpar logs do sistema">🗑 Limpar Logs</button>
+                <button class="btn-config" onclick="abrirConfig()" title="Configurações">⚙</button>
+                <button class="btn-sair" onclick="fazerLogout()">Sair</button>
+            </div>
+        </div>
+
+        <div class="panel-title">ABBADON MODZ</div>
+
+        <div class="section-title">Parte HS</div>
+        <div class="switch-container"><span>HS 70% Legit</span><label class="switch"><input type="checkbox" class="hs-switch" id="hs70" onchange="gerenciarHS('hs70', 'HS 70% Legit')"><span class="slider"></span></label></div>
+        <div class="switch-container"><span>HS 80% Legit</span><label class="switch"><input type="checkbox" class="hs-switch" id="hs80" onchange="gerenciarHS('hs80', 'HS 80% Legit')"><span class="slider"></span></label></div>
+        <div class="switch-container"><span>HS 90% Legit</span><label class="switch"><input type="checkbox" class="hs-switch" id="hs90" onchange="gerenciarHS('hs90', 'HS 90% Legit')"><span class="slider"></span></label></div>
+        <div class="switch-container premium-feature"><span>HS 100% Legit</span><label class="switch"><input type="checkbox" class="hs-switch" id="hs100" onchange="gerenciarHS('hs100', 'HS 100% Legit')"><span class="slider"></span></label></div>
+
+        <div class="section-title premium-feature">Funções do Jogo</div>
+        <div class="switch-container"><span>Otimização 2x</span><label class="switch"><input type="checkbox" id="otimizacao2x" onchange="logFuncao('Otimização 2x', this.checked)"><span class="slider"></span></label></div>
+        <div class="switch-container"><span>Otimização 4x</span><label class="switch"><input type="checkbox" id="otimizacao4x" onchange="logFuncao('Otimização 4x', this.checked)"><span class="slider"></span></label></div>
+        <div class="switch-container premium-feature"><span>No Recoil</span><label class="switch"><input type="checkbox" id="noRecoil" onchange="logFuncao('No Recoil', this.checked)"><span class="slider"></span></label></div>
+        <div class="switch-container premium-feature"><span>Método Olhadinha</span><label class="switch"><input type="checkbox" id="metodoOlhadinha" onchange="logFuncao('Método Olhadinha', this.checked)"><span class="slider"></span></label></div>
+        <div class="switch-container premium-feature"><span>Método Pulinho</span><label class="switch"><input type="checkbox" id="metodoPulinho" onchange="logFuncao('Método Pulinho', this.checked)"><span class="slider"></span></label></div>
+        <div class="switch-container premium-feature"><span>Método Scanner</span><label class="switch"><input type="checkbox" id="metodoScanner" onchange="logFuncao('Método Scanner', this.checked)"><span class="slider"></span></label></div>
+
+        <div class="section-title premium-feature">🎯 Sensibilidade Personalizada</div>
+        <div class="sensi-generator premium-feature">
+            <div class="sensi-row">
+                <label>Sistema Operacional</label>
+                <select class="sensi-select" id="sensiSO" onchange="atualizarCelulares()">
+                    <option value="">Selecione...</option>
+                    <option value="android">Android</option>
+                    <option value="ios">iOS (iPhone)</option>
+                    <option value="pc">PC / Emulador</option>
+                </select>
+            </div>
+            <div class="sensi-row">
+                <label id="sensiModeloLabel">Modelo do Celular</label>
+                <select class="sensi-select" id="sensiModelo" disabled>
+                    <option value="">Primeiro escolha o SO...</option>
+                </select>
+            </div>
+            <div class="sensi-row" id="sensiEmuladorRow" style="display: none;">
+                <label>Emulador usado no PC</label>
+                <select class="sensi-select" id="sensiEmulador" disabled>
+                    <option value="">Selecione o emulador...</option>
+                    <option value="bluestacks">BlueStacks</option>
+                    <option value="msi">MSI App Player</option>
+                </select>
+            </div>
+            <div class="sensi-row">
+                <label>Estilo de Jogo</label>
+                <select class="sensi-select" id="sensiEstilo">
+                    <option value="padrao">Padrão</option>
+                    <option value="rush">Rush / Agressivo</option>
+                    <option value="sniper">Sniper / Passivo</option>
+                    <option value="4dedos">4 Dedos / Claw</option>
+                </select>
+            </div>
+            <button class="btn-gerar-sensi" id="btnGerarSensi" onclick="gerarSensibilidade()">Gerar Sensibilidade / DPI</button>
+
+            <div class="sensi-result" id="sensiResult">
+                <div class="sensi-device-tag" id="sensiDeviceTag"></div>
+                <h3>⚡ Sua Sensi Ideal</h3>
+                <div class="sensi-grid">
+                    <div class="sensi-item"><span>Geral</span><b id="valGeral">--</b></div>
+                    <div class="sensi-item"><span>Ponto Vermelho</span><b id="valPV">--</b></div>
+                    <div class="sensi-item"><span>Mira 2x</span><b id="val2x">--</b></div>
+                    <div class="sensi-item"><span>Mira 4x</span><b id="val4x">--</b></div>
+                    <div class="sensi-item"><span>AWM</span><b id="valAWM">--</b></div>
+                    <div class="sensi-item"><span>Câmera Livre</span><b id="valCam">--</b></div>
+                    <div class="sensi-item sensi-pc-extra" id="itemDpiMouse" style="display: none;"><span>DPI do Mouse</span><b id="valDpiMouse">--</b></div>
+                    <div class="sensi-item sensi-pc-extra" id="itemDpiEmulador" style="display: none;"><span>DPI do Emulador</span><b id="valDpiEmulador">--</b></div>
+                </div>
+                <button class="btn-copiar-sensi" id="btnCopiarSensi" onclick="copiarSensibilidade()">📋 Copiar Sensibilidade</button>
+                <button class="btn-copiar-sensi" style="margin-top: 6px;" onclick="salvarPresetSensi()">💾 Salvar como Preset</button>
+            </div>
+
+            <div class="sensi-presets">
+                <div class="sensi-presets-title">Presets Salvos</div>
+                <div class="preset-list" id="presetList">
+                    <div class="preset-empty">Nenhum preset salvo ainda.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Injetar Direto no Jogo</div>
+        <div class="game-buttons">
+            <button class="btn-game premium-feature" onclick="abrirJogo('com.dts.freefiremax', 'FF Max')">Funções FF Max</button>
+            <button class="btn-game" onclick="abrirJogo('com.dts.freefireth', 'FF Normal')">Funções FF Normal</button>
+        </div>
+
+        <div class="logs-wrapper">
+            <div class="logs-header">
+                <div class="logs-title">Logs Cliente</div>
+                <div class="logs-actions">
+                    <button onclick="exportarLogs()" title="Exportar logs">📥 Exportar</button>
+                    <button onclick="limparLogs()" title="Limpar logs">🗑 Limpar</button>
+                </div>
+            </div>
+            <div class="logs-box" id="logsBox"></div>
+        </div>
+    </div>
+
+    <script>
+        const MAX_LOGS = 100;
+        let monitoramentoTempo;
+        let planoAtual = "";
+        let corAtual = "#ff1a1a";
+        let ultimaSensiGerada = null;
+
+        const celularesAndroid = [
+            { nome: "Samsung Galaxy A10", geral: [155,175], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [85,105], cam: [65,80] },
+            { nome: "Samsung Galaxy A20/A30", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] },
+            { nome: "Samsung Galaxy A50/A51", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [90,110], cam: [70,85] },
+            { nome: "Samsung Galaxy A70/A71", geral: [165,185], pv: [175,190], m2x: [155,175], m4x: [140,160], awm: [90,110], cam: [70,85] },
+            { nome: "Samsung Galaxy S20/S21", geral: [150,170], pv: [160,175], m2x: [140,160], m4x: [125,145], awm: [80,100], cam: [60,75] },
+            { nome: "Samsung Galaxy S22/S23", geral: [145,165], pv: [155,170], m2x: [135,155], m4x: [120,140], awm: [78,98], cam: [58,72] },
+            { nome: "Xiaomi Redmi Note 8", geral: [165,185], pv: [175,190], m2x: [155,175], m4x: [140,160], awm: [85,105], cam: [68,82] },
+            { nome: "Xiaomi Redmi Note 9/10", geral: [165,185], pv: [175,190], m2x: [155,175], m4x: [140,160], awm: [85,105], cam: [68,82] },
+            { nome: "Xiaomi Redmi Note 11/12", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [85,105], cam: [68,82] },
+            { nome: "Xiaomi Redmi Note 13", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [85,105], cam: [68,82] },
+            { nome: "Xiaomi Poco X3/X4", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [85,105], cam: [68,82] },
+            { nome: "Xiaomi Poco F3/F4", geral: [155,175], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [82,102], cam: [65,80] },
+            { nome: "Motorola Moto G7/G8", geral: [150,170], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [90,110], cam: [70,85] },
+            { nome: "Motorola Moto G9/G10", geral: [150,170], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [90,110], cam: [70,85] },
+            { nome: "Motorola Moto G20/G21", geral: [150,170], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [90,110], cam: [70,85] },
+            { nome: "Motorola Moto G30/G31", geral: [150,170], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [90,110], cam: [70,85] },
+            { nome: "Motorola Moto G50/G52", geral: [155,175], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] },
+            { nome: "Motorola Moto G60/G71", geral: [155,175], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] },
+            { nome: "Motorola Edge 20/30", geral: [150,170], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [85,105], cam: [65,80] },
+            { nome: "Motorola Edge 40/50", geral: [145,165], pv: [160,175], m2x: [140,160], m4x: [125,145], awm: [82,102], cam: [62,78] },
+            { nome: "Realme C21/C25", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [85,105], cam: [65,80] },
+            { nome: "Realme C53/C55", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [85,105], cam: [65,80] },
+            { nome: "Realme 7/8/9", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [85,105], cam: [65,80] },
+            { nome: "Realme 10/11 Pro", geral: [155,175], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [82,102], cam: [62,78] },
+            { nome: "Realme GT", geral: [155,175], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [80,100], cam: [60,75] },
+            { nome: "LG K41/K51/K62", geral: [155,175], pv: [168,183], m2x: [148,168], m4x: [133,153], awm: [88,108], cam: [68,83] },
+            { nome: "Positivo Twist", geral: [160,180], pv: [172,187], m2x: [152,172], m4x: [137,157], awm: [90,110], cam: [70,85] },
+            { nome: "Multilaser F/MS", geral: [160,180], pv: [172,187], m2x: [152,172], m4x: [137,157], awm: [90,110], cam: [70,85] },
+            { nome: "Asus Zenfone", geral: [155,175], pv: [168,183], m2x: [148,168], m4x: [133,153], awm: [85,105], cam: [65,80] },
+            { nome: "Infinix Hot 30/40", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] },
+            { nome: "Infinix Hot 60i", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] },
+            { nome: "Tecno Pova", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] },
+            { nome: "Huawei P30/P40", geral: [155,175], pv: [165,180], m2x: [145,165], m4x: [130,150], awm: [85,105], cam: [65,80] },
+            { nome: "Huawei P50/60", geral: [150,170], pv: [160,175], m2x: [140,160], m4x: [125,145], awm: [82,102], cam: [62,78] },
+            { nome: "Sony Xperia", geral: [150,170], pv: [162,177], m2x: [142,162], m4x: [127,147], awm: [85,105], cam: [65,80] },
+            { nome: "Nokia G/GX", geral: [158,178], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] },
+            { nome: "Outro Android (Genérico)", geral: [160,180], pv: [170,185], m2x: [150,170], m4x: [135,155], awm: [88,108], cam: [68,82] }
+        ];
+
+        const celularesIOS = [
+            { nome: "iPhone 6 / 6s", geral: [160,175], pv: [100,110], m2x: [110,120], m4x: [130,140], awm: [20,30], cam: [25,35] },
+            { nome: "iPhone 7 / 8", geral: [162,177], pv: [102,112], m2x: [112,122], m4x: [132,142], awm: [22,32], cam: [27,37] },
+            { nome: "iPhone X / XR", geral: [165,180], pv: [105,115], m2x: [115,125], m4x: [135,145], awm: [25,35], cam: [28,38] },
+            { nome: "iPhone 11", geral: [168,183], pv: [108,118], m2x: [118,128], m4x: [138,148], awm: [28,38], cam: [30,40] },
+            { nome: "iPhone 11 Pro Max", geral: [170,185], pv: [110,120], m2x: [120,130], m4x: [140,150], awm: [30,40], cam: [32,42] },
+            { nome: "iPhone 12 / 12 Mini", geral: [168,183], pv: [108,118], m2x: [118,128], m4x: [138,148], awm: [28,38], cam: [30,40] },
+            { nome: "iPhone 12 Pro Max", geral: [170,185], pv: [110,120], m2x: [120,130], m4x: [140,150], awm: [30,40], cam: [32,42] },
+            { nome: "iPhone 13 / 13 Mini", geral: [168,183], pv: [108,118], m2x: [118,128], m4x: [138,148], awm: [28,38], cam: [30,40] },
+            { nome: "iPhone 13 Pro Max", geral: [170,185], pv: [110,120], m2x: [120,130], m4x: [140,150], awm: [30,40], cam: [32,42] },
+            { nome: "iPhone 14 / 14 Plus", geral: [170,185], pv: [110,120], m2x: [120,130], m4x: [140,150], awm: [30,40], cam: [32,42] },
+            { nome: "iPhone 14 Pro Max", geral: [172,187], pv: [112,122], m2x: [122,132], m4x: [142,152], awm: [32,42], cam: [34,44] },
+            { nome: "iPhone 15 / 15 Plus", geral: [170,185], pv: [110,120], m2x: [120,130], m4x: [140,150], awm: [30,40], cam: [32,42] },
+            { nome: "iPhone 15 Pro Max", geral: [172,187], pv: [112,122], m2x: [122,132], m4x: [142,152], awm: [32,42], cam: [34,44] },
+            { nome: "iPhone 16 / 16 Plus", geral: [170,185], pv: [110,120], m2x: [120,130], m4x: [140,150], awm: [30,40], cam: [32,42] },
+            { nome: "iPhone 16 Pro Max", geral: [172,187], pv: [112,122], m2x: [122,132], m4x: [142,152], awm: [32,42], cam: [34,44] },
+            { nome: "iPad (Qualquer modelo)", geral: [165,180], pv: [108,118], m2x: [118,128], m4x: [138,148], awm: [28,38], cam: [30,40] }
+        ];
+
+        const computadoresPC = [
+            { nome: "PC Fraco 2GB RAM / Intel HD", geral: [188,200], pv: [185,200], m2x: [178,195], m4x: [168,185], awm: [105,125], cam: [95,115], mouseDpi: [1200,1800], emuladores: { bluestacks: [240,320], msi: [220,300] } },
+            { nome: "PC Básico 4GB RAM / Intel HD", geral: [182,198], pv: [180,196], m2x: [172,190], m4x: [160,180], awm: [100,120], cam: [90,110], mouseDpi: [1000,1600], emuladores: { bluestacks: [220,300], msi: [220,300] } },
+            { nome: "Dual Core + GT 710", geral: [178,195], pv: [176,192], m2x: [168,186], m4x: [156,176], awm: [98,118], cam: [88,108], mouseDpi: [900,1500], emuladores: { bluestacks: [200,280], msi: [220,300] } },
+            { nome: "Core i3 4ª/6ª Geração", geral: [174,190], pv: [172,188], m2x: [164,182], m4x: [152,172], awm: [95,115], cam: [85,105], mouseDpi: [800,1400], emuladores: { bluestacks: [200,280], msi: [200,280] } },
+            { nome: "Core i3 8ª/10ª + UHD", geral: [170,186], pv: [168,184], m2x: [160,178], m4x: [148,168], awm: [92,112], cam: [82,102], mouseDpi: [800,1300], emuladores: { bluestacks: [180,260], msi: [200,280] } },
+            { nome: "Core i5 4ª/6ª + GTX 750 Ti", geral: [166,182], pv: [164,180], m2x: [156,174], m4x: [144,164], awm: [88,108], cam: [78,98], mouseDpi: [700,1200], emuladores: { bluestacks: [180,260], msi: [180,260] } },
+            { nome: "Core i5 8ª/10ª + GTX 1050 Ti", geral: [160,176], pv: [158,174], m2x: [150,168], m4x: [138,158], awm: [84,104], cam: [74,94], mouseDpi: [650,1100], emuladores: { bluestacks: [160,240], msi: [180,260] } },
+            { nome: "Ryzen 3 2200G/3200G Vega", geral: [164,180], pv: [162,178], m2x: [154,172], m4x: [142,162], awm: [86,106], cam: [76,96], mouseDpi: [700,1200], emuladores: { bluestacks: [180,260], msi: [180,260] } },
+            { nome: "Ryzen 5 3400G/5600G", geral: [158,174], pv: [156,172], m2x: [148,166], m4x: [136,156], awm: [82,102], cam: [72,92], mouseDpi: [650,1050], emuladores: { bluestacks: [160,240], msi: [160,240] } },
+            { nome: "Ryzen 5 / Core i5 + GTX 1650", geral: [154,170], pv: [152,168], m2x: [144,162], m4x: [132,152], awm: [80,100], cam: [70,90], mouseDpi: [600,1000], emuladores: { bluestacks: [160,240], msi: [160,240] } },
+            { nome: "Ryzen 5 / Core i5 + RTX 2060/3060", geral: [148,164], pv: [146,162], m2x: [138,156], m4x: [126,146], awm: [76,96], cam: [66,86], mouseDpi: [500,900], emuladores: { bluestacks: [160,220], msi: [160,240] } },
+            { nome: "PC Gamer 144Hz / Alto FPS", geral: [142,160], pv: [140,158], m2x: [132,150], m4x: [120,140], awm: [72,92], cam: [62,82], mouseDpi: [400,850], emuladores: { bluestacks: [160,220], msi: [160,220] } },
+            { nome: "Notebook Fraco 4GB RAM", geral: [184,200], pv: [182,198], m2x: [174,192], m4x: [162,182], awm: [100,122], cam: [90,112], mouseDpi: [1000,1700], emuladores: { bluestacks: [220,320], msi: [220,300] } },
+            { nome: "Notebook Gamer GTX 1650/RTX", geral: [150,168], pv: [148,166], m2x: [140,158], m4x: [128,148], awm: [78,98], cam: [68,88], mouseDpi: [500,950], emuladores: { bluestacks: [160,240], msi: [160,240] } },
+            { nome: "Outro PC (Genérico)", geral: [160,185], pv: [158,182], m2x: [150,175], m4x: [138,165], awm: [84,110], cam: [74,100], mouseDpi: [700,1400], emuladores: { bluestacks: [180,280], msi: [180,280] } }
+        ];
+
+        const estilosJogo = {
+            padrao: { geral: 1, pv: 1, m2x: 1, m4x: 1, awm: 1, cam: 1 },
+            rush: { geral: 1.08, pv: 1.05, m2x: 1.1, m4x: 1.12, awm: 0.95, cam: 1.15 },
+            sniper: { geral: 0.92, pv: 0.9, m2x: 0.88, m4x: 0.85, awm: 1.1, cam: 0.9 },
+            "4dedos": { geral: 1.05, pv: 1.08, m2x: 1.06, m4x: 1.05, awm: 1, cam: 1.08 }
+        };
+
+        const corSalva = localStorage.getItem('MC_THEME_COLOR');
+        if (corSalva) {
+            corAtual = corSalva;
+            aplicarCor(corSalva);
+        }
+
+        function obterHardwareID() {
+            let id = localStorage.getItem('ABB_HW_DEVICE');
+            if(!id) {
+                id = "DEV-" + Math.floor(100000 + Math.random() * 900000).toString(36).toUpperCase();
+                localStorage.setItem('ABB_HW_DEVICE', id);
+            }
+            return id;
+        }
+        const meuID = obterHardwareID();
+
+        function hexToUtf8(hex) {
+            let str = '';
+            for (let i = 0; i < hex.length; i += 2) {
+                str += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+            }
+            return str;
+        }
+
+        function calcChecksum(txt) {
+            let sum = 0;
+            for (let i = 0; i < txt.length; i++) {
+                sum += txt.charCodeAt(i);
+            }
+            return (sum % 256).toString(16).padStart(2, '0').toUpperCase();
+        }
+
+        window.onload = function() {
+            const sessaoAtiva = sessionStorage.getItem('ABB_ACTIVE_SESSION');
+            if(sessaoAtiva) {
+                const [plano, expira] = sessaoAtiva.split('|');
+                if(expira === 'P' || Date.now() < parseInt(expira)) {
+                    carregarPainel(plano, expira);
+                } else {
+                    sessionStorage.removeItem('ABB_ACTIVE_SESSION');
+                    document.getElementById('mainPanel').style.display = 'none';
+                    document.getElementById('loginScreen').style.display = 'block';
+                }
+            } else {
+                adicionarLog('Abbadon Modz Engine carregada...', 'info');
+            }
+        }
+
+        function fazerLogout() {
+            if (!confirm('Tem certeza que deseja sair?')) return;
+            clearInterval(monitoramentoTempo);
+            sessionStorage.removeItem('ABB_ACTIVE_SESSION');
+            document.getElementById('mainPanel').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('keyInput').value = "";
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            planoAtual = "";
+            mostrarToast('Logout realizado com sucesso', 'info');
+        }
+
+        function bloquearPorExpiracao() {
+            clearInterval(monitoramentoTempo);
+            sessionStorage.removeItem('ABB_ACTIVE_SESSION');
+            mostrarToast('Acesso expirado!', 'error');
+            document.getElementById('mainPanel').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('keyInput').value = "";
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            planoAtual = "";
+        }
+
+        function ligarVerificacaoReal(tempoLimite) {
+            if(tempoLimite === "P") return;
+            clearInterval(monitoramentoTempo);
+            monitoramentoTempo = setInterval(() => {
+                if (Date.now() >= parseInt(tempoLimite)) {
+                    bloquearPorExpiracao();
+                }
+            }, 1000);
+        }
+
+        function validarChave() {
+            const input = document.getElementById('keyInput');
+            const btn = document.getElementById('btnLogin');
+            const token = input.value.trim().toUpperCase();
+
+            input.classList.remove('error');
+
+            if(!token.startsWith("AB-")) {
+                input.classList.add('error');
+                mostrarToast('Chave inválida! Deve começar com AB-', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Verificando...';
+
+            setTimeout(() => {
+                try {
+                    const hexData = token.replace("AB-", "");
+                    if (hexData.length < 3) {
+                        input.classList.add('error');
+                        mostrarToast('Chave inválida!', 'error');
+                        resetarBotaoLogin();
+                        return;
+                    }
+
+                    const checksumRecebido = hexData.slice(-2);
+                    const hexPayload = hexData.slice(0, -2);
+                    const decodificado = hexToUtf8(hexPayload);
+
+                    if (calcChecksum(decodificado) !== checksumRecebido) {
+                        input.classList.add('error');
+                        mostrarToast('Chave alterada ou corrompida!', 'error');
+                        resetarBotaoLogin();
+                        return;
+                    }
+
+                    if (!/^[AB](5M|10M|1H|1D|7D|30D|P)\|\d{4}$/.test(decodificado)) {
+                        input.classList.add('error');
+                        mostrarToast('Formato da key não reconhecido!', 'error');
+                        resetarBotaoLogin();
+                        return;
+                    }
+
+                    const [infoPlano, codAleatorio] = decodificado.split('|');
+                    const tipoPlano = infoPlano.charAt(0); 
+                    const duracaoStr = infoPlano.substring(1); 
+
+                    if(tipoPlano !== "A" && tipoPlano !== "B") {
+                        input.classList.add('error');
+                        mostrarToast('Chave corrompida ou modificada!', 'error');
+                        resetarBotaoLogin();
+                        return;
+                    }
+
+                    const chaveHistorico = localStorage.getItem('USED_KEY_' + token);
+                    if(chaveHistorico && chaveHistorico !== meuID) {
+                        input.classList.add('error');
+                        mostrarToast('Chave já vinculada a outro dispositivo!', 'error');
+                        resetarBotaoLogin();
+                        return;
+                    }
+
+                    let timestampFim = localStorage.getItem('EXPIRE_KEY_' + token);
+
+                    if (!timestampFim) {
+                        if(duracaoStr !== "P") {
+                            const agora = Date.now();
+                            const unidade = duracaoStr.slice(-1);
+                            const valor = parseInt(duracaoStr);
+                            let minutosAdicionais = 0;
+
+                            if(unidade === 'M') minutosAdicionais = valor;
+                            if(unidade === 'H') minutosAdicionais = valor * 60;
+                            if(unidade === 'D') minutosAdicionais = valor * 60 * 24;
+
+                            timestampFim = agora + (minutosAdicionais * 60 * 1000);
+                        } else {
+                            timestampFim = "P";
+                        }
+                        localStorage.setItem('EXPIRE_KEY_' + token, timestampFim);
+                    }
+
+                    if(timestampFim !== "P" && Date.now() >= parseInt(timestampFim)) {
+                        input.classList.add('error');
+                        mostrarToast('Esta chave já expirou!', 'error');
+                        resetarBotaoLogin();
+                        return;
+                    }
+
+                    if (!chaveHistorico) {
+                        localStorage.setItem('USED_KEY_' + token, meuID);
+                    }
+
+                    sessionStorage.setItem('ABB_ACTIVE_SESSION', `${tipoPlano}|${timestampFim}`);
+                    carregarPainel(tipoPlano, timestampFim);
+                    mostrarToast('Licença ativada com sucesso!', 'success');
+
+                } catch(erro) {
+                    mostrarToast('Erro ao validar chave de estoque!', 'error');
+                }
+                resetarBotaoLogin();
+            }, 600);
+        }
+
+        function resetarBotaoLogin() {
+            const btn = document.getElementById('btnLogin');
+            btn.disabled = false;
+            btn.innerHTML = 'Ativar e Entrar';
+        }
+
+        function carregarPainel(plano, expira) {
+            planoAtual = plano;
+
+            if (expira !== "P") {
+                document.getElementById('infoExpiracao').innerText = new Date(parseInt(expira)).toLocaleString('pt-BR');
+            } else {
+                document.getElementById('infoExpiracao').innerText = "Vitalício";
+            }
+
+            if (plano === "B") {
+                document.getElementById('infoDuracao').innerText = "Básico";
+                document.getElementById('mainPanel').classList.add('advanced-locked');
+            } else {
+                document.getElementById('infoDuracao').innerText = "Advanced";
+                document.getElementById('mainPanel').classList.remove('advanced-locked');
+            }
+
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainPanel').style.display = 'block';
+            adicionarLog(`Licença ativada com sucesso.`, 'success');
+            ligarVerificacaoReal(expira);
+            carregarPresets();
+        }
+
+        function limparLogs() {
+            if (planoAtual === "A") {
+                if (!confirm('Limpar logs encerrará a sessão. Continuar?')) return;
+                document.getElementById('logsBox').innerHTML = '';
+                adicionarLog('Logs limpos. Encerrando sessão...', 'warning');
+
+                setTimeout(() => {
+                    document.getElementById('blackoutOverlay').style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                }, 300);
+
+            } else {
+                if (!confirm('Deseja limpar todos os logs?')) return;
+                const logsBox = document.getElementById('logsBox');
+                logsBox.innerHTML = '';
+                adicionarLog('Logs limpos', 'warning');
+            }
+        }
+
+        function exportarLogs() {
+            const logs = Array.from(document.querySelectorAll('.log-entry')).map(el => el.innerText).join('\n');
+            if (!logs.trim()) {
+                mostrarToast('Nenhum log para exportar', 'warning');
+                return;
+            }
+            const blob = new Blob([`Logs Abbadon Modz - ${new Date().toLocaleString('pt-BR')}\n\n${logs}`], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `abbadon-logs-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarToast('Logs exportados com sucesso', 'success');
+        }
+
+        function abrirConfig() {
+            document.getElementById('configModal').classList.add('active');
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.color === corAtual) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function fecharConfig() {
+            document.getElementById('configModal').classList.remove('active');
+        }
+
+        document.getElementById('configModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                fecharConfig();
+            }
+        });
+
+        function mudarCor(cor, btn) {
+            corAtual = cor;
+            localStorage.setItem('MC_THEME_COLOR', cor);
+            aplicarCor(cor);
+
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            adicionarLog(`Tema alterado para ${btn.title}`, 'info');
+            mostrarToast(`Tema alterado para ${btn.title}`, 'success');
+        }
+
+        function aplicarCor(cor) {
+            const r = document.querySelector(':root');
+            r.style.setProperty('--primary', cor);
+
+            const hex = cor.replace('#', '');
+            const rVal = parseInt(hex.substr(0, 2), 16);
+            const gVal = parseInt(hex.substr(2, 2), 16);
+            const bVal = parseInt(hex.substr(4, 2), 16);
+            const dimColor = `rgb(${Math.floor(rVal * 0.6)}, ${Math.floor(gVal * 0.6)}, ${Math.floor(bVal * 0.6)})`;
+            r.style.setProperty('--primary-dim', dimColor);
+
+            const borderColor = `rgba(${rVal}, ${gVal}, ${bVal}, 0.15)`;
+            r.style.setProperty('--border', borderColor);
+
+            const bodyBg = `radial-gradient(circle at center, ${cor}15 0%, #050507 100%)`;
+            document.body.style.backgroundImage = bodyBg;
+        }
+
+        function irDiscordDev() {
+            window.open('https://discord.gg/GmskENZ5ES', '_blank');
+            fecharConfig();
+            adicionarLog('Redirecionando para o Discord do Desenvolvedor...', 'info');
+        }
+
+        function irDiscordDono() {
+            window.open('https://discord.gg/GmskENZ5ES', '_blank');
+            fecharConfig();
+            adicionarLog('Redirecionando para o Discord do Dono...', 'info');
+        }
+
+        function atualizarCelulares() {
+            const so = document.getElementById('sensiSO').value;
+            const modeloSelect = document.getElementById('sensiModelo');
+            const modeloLabel = document.getElementById('sensiModeloLabel');
+            const emuladorRow = document.getElementById('sensiEmuladorRow');
+            const emuladorSelect = document.getElementById('sensiEmulador');
+            const extrasPC = document.querySelectorAll('.sensi-pc-extra');
+
+            modeloSelect.innerHTML = '<option value="">Selecione o modelo...</option>';
+            emuladorSelect.value = '';
+            emuladorSelect.disabled = true;
+            emuladorRow.style.display = 'none';
+            extrasPC.forEach(item => item.style.display = 'none');
+            document.getElementById('sensiResult').classList.remove('active');
+            ultimaSensiGerada = null;
+
+            if (!so) {
+                modeloLabel.textContent = 'Modelo do Celular';
+                modeloSelect.innerHTML = '<option value="">Primeiro escolha o SO...</option>';
+                modeloSelect.disabled = true;
+                return;
+            }
+
+            let lista;
+            if (so === 'pc') {
+                lista = computadoresPC;
+                modeloLabel.textContent = 'Configuração do PC';
+                modeloSelect.innerHTML = '<option value="">Selecione seu PC...</option>';
+                emuladorRow.style.display = 'flex';
+                emuladorSelect.disabled = false;
+            } else {
+                lista = so === 'android' ? celularesAndroid : celularesIOS;
+                modeloLabel.textContent = 'Modelo do Celular';
+            }
+
+            lista.forEach((cel, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = cel.nome;
+                modeloSelect.appendChild(opt);
+            });
+
+            modeloSelect.disabled = false;
+        }
+
+        function gerarAleatorio(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function gerarAleatorioStep(min, max, step = 1) {
+            const total = Math.floor((max - min) / step) + 1;
+            return min + (Math.floor(Math.random() * total) * step);
+        }
+
+        function aplicarEstilo(sensi, estilo) {
+            const mult = estilosJogo[estilo] || estilosJogo.padrao;
+            return {
+                geral: Math.round(sensi.geral * mult.geral),
+                pv: Math.round(sensi.pv * mult.pv),
+                m2x: Math.round(sensi.m2x * mult.m2x),
+                m4x: Math.round(sensi.m4x * mult.m4x),
+                awm: Math.round(sensi.awm * mult.awm),
+                cam: Math.round(sensi.cam * mult.cam)
+            };
+        }
+
+        function gerarSensibilidade() {
+            const so = document.getElementById('sensiSO').value;
+            const modeloIdx = document.getElementById('sensiModelo').value;
+            const emulador = document.getElementById('sensiEmulador').value;
+            const estilo = document.getElementById('sensiEstilo').value;
+            const isPC = so === 'pc';
+            const btn = document.getElementById('btnGerarSensi');
+
+            if (!so || modeloIdx === '') {
+                mostrarToast(isPC ? 'Selecione o PC antes de gerar!' : 'Selecione o SO e o modelo!', 'warning');
+                return;
+            }
+
+            if (isPC && !emulador) {
+                mostrarToast('Selecione o emulador: BlueStacks ou MSI App Player!', 'warning');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Gerando...';
+
+            setTimeout(() => {
+                const lista = isPC ? computadoresPC : (so === 'android' ? celularesAndroid : celularesIOS);
+                const device = lista[parseInt(modeloIdx)];
+
+                const base = {
+                    geral: gerarAleatorio(device.geral[0], device.geral[1]),
+                    pv: gerarAleatorio(device.pv[0], device.pv[1]),
+                    m2x: gerarAleatorio(device.m2x[0], device.m2x[1]),
+                    m4x: gerarAleatorio(device.m4x[0], device.m4x[1]),
+                    awm: gerarAleatorio(device.awm[0], device.awm[1]),
+                    cam: gerarAleatorio(device.cam[0], device.cam[1])
+                };
+
+                const sensi = aplicarEstilo(base, estilo);
+
+                const extrasPC = document.querySelectorAll('.sensi-pc-extra');
+                let tagExtra = so.toUpperCase();
+                const nomeEstilo = document.getElementById('sensiEstilo').options[document.getElementById('sensiEstilo').selectedIndex].text;
+
+                if (isPC) {
+                    const dpiMouse = gerarAleatorioStep(device.mouseDpi[0], device.mouseDpi[1], 50);
+                    const dpiEmuladorRange = device.emuladores[emulador];
+                    const dpiEmulador = gerarAleatorioStep(dpiEmuladorRange[0], dpiEmuladorRange[1], 20);
+                    const nomeEmulador = emulador === 'bluestacks' ? 'BlueStacks' : 'MSI App Player';
+
+                    ultimaSensiGerada = {
+                        ...sensi,
+                        tipo: 'pc',
+                        device: device.nome,
+                        so: 'PC',
+                        emulador: nomeEmulador,
+                        estilo: nomeEstilo,
+                        dpiMouse,
+                        dpiEmulador
+                    };
+
+                    document.getElementById('valDpiMouse').textContent = dpiMouse;
+                    document.getElementById('valDpiEmulador').textContent = dpiEmulador;
+                    extrasPC.forEach(item => item.style.display = 'block');
+                    tagExtra = `PC | ${nomeEmulador}`;
+                } else {
+                    ultimaSensiGerada = { ...sensi, tipo: 'mobile', device: device.nome, so: so.toUpperCase(), estilo: nomeEstilo };
+                    document.getElementById('valDpiMouse').textContent = '--';
+                    document.getElementById('valDpiEmulador').textContent = '--';
+                    extrasPC.forEach(item => item.style.display = 'none');
+                }
+
+                document.getElementById('valGeral').textContent = sensi.geral;
+                document.getElementById('valPV').textContent = sensi.pv;
+                document.getElementById('val2x').textContent = sensi.m2x;
+                document.getElementById('val4x').textContent = sensi.m4x;
+                document.getElementById('valAWM').textContent = sensi.awm;
+                document.getElementById('valCam').textContent = sensi.cam;
+
+                document.getElementById('sensiDeviceTag').innerHTML = `<b>${device.nome}</b> | ${tagExtra} | ${nomeEstilo}`;
+                document.getElementById('sensiResult').classList.add('active');
+
+                adicionarLog(isPC ? `Sensi/DPI gerados: ${device.nome} - ${nomeEstilo}` : `Sensi gerada: ${device.nome} - ${nomeEstilo}`, 'success');
+                mostrarToast('Sensibilidade gerada!', 'success');
+
+                btn.disabled = false;
+                btn.innerHTML = 'Gerar Sensibilidade / DPI';
+            }, 500);
+        }
+
+        function copiarSensibilidade() {
+            if (!ultimaSensiGerada) return;
+
+            let texto = `🎯 SENSIBILIDADE ABBADON MODZ
+📱 ${ultimaSensiGerada.device} | ${ultimaSensiGerada.so} | ${ultimaSensiGerada.estilo}
+
+🔴 Geral: ${ultimaSensiGerada.geral}
+🔴 Ponto Vermelho: ${ultimaSensiGerada.pv}
+🔭 Mira 2x: ${ultimaSensiGerada.m2x}
+🔭 Mira 4x: ${ultimaSensiGerada.m4x}
+🎯 AWM: ${ultimaSensiGerada.awm}
+📷 Câmera Livre: ${ultimaSensiGerada.cam}
+
+💡 Dica: Ajuste ±5 pontos conforme seu estilo!`;
+
+            if (ultimaSensiGerada.tipo === 'pc') {
+                texto = `🎯 SENSIBILIDADE ABBADON MODZ - PC
+🖥️ ${ultimaSensiGerada.device}
+🎮 Emulador: ${ultimaSensiGerada.emulador}
+🎲 Estilo: ${ultimaSensiGerada.estilo}
+
+🖱️ DPI do Mouse: ${ultimaSensiGerada.dpiMouse}
+🕹️ DPI do Emulador: ${ultimaSensiGerada.dpiEmulador}
+
+🔴 Geral: ${ultimaSensiGerada.geral}
+🔴 Ponto Vermelho: ${ultimaSensiGerada.pv}
+🔭 Mira 2x: ${ultimaSensiGerada.m2x}
+🔭 Mira 4x: ${ultimaSensiGerada.m4x}
+🎯 AWM: ${ultimaSensiGerada.awm}
+📷 Câmera Livre: ${ultimaSensiGerada.cam}
+
+💡 Cada clique em gerar varia a sensi do mesmo PC!`;
+            }
+
+            navigator.clipboard.writeText(texto).then(() => {
+                adicionarLog('Sensibilidade copiada para a área de transferência!', 'success');
+                mostrarToast('Copiado para a área de transferência!', 'success');
+                const btn = document.getElementById('btnCopiarSensi');
+                const original = btn.textContent;
+                btn.textContent = '✅ Copiado!';
+                setTimeout(() => btn.textContent = original, 2000);
+            }).catch(() => {
+                mostrarToast('Erro ao copiar. Tente manualmente.', 'error');
+            });
+        }
+
+        function salvarPresetSensi() {
+            if (!ultimaSensiGerada) {
+                mostrarToast('Gere uma sensibilidade primeiro!', 'warning');
+                return;
+            }
+
+            let presets = JSON.parse(localStorage.getItem('ABB_SENSI_PRESETS') || '[]');
+            const preset = { ...ultimaSensiGerada, id: Date.now(), data: new Date().toISOString() };
+            presets.unshift(preset);
+            if (presets.length > 10) presets = presets.slice(0, 10);
+            localStorage.setItem('ABB_SENSI_PRESETS', JSON.stringify(presets));
+            carregarPresets();
+            mostrarToast('Preset salvo com sucesso!', 'success');
+            adicionarLog(`Preset salvo: ${preset.device}`, 'success');
+        }
+
+        function carregarPresets() {
+            const container = document.getElementById('presetList');
+            const presets = JSON.parse(localStorage.getItem('ABB_SENSI_PRESETS') || '[]');
+
+            if (presets.length === 0) {
+                container.innerHTML = '<div class="preset-empty">Nenhum preset salvo ainda.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            presets.forEach(p => {
+                const data = new Date(p.data).toLocaleDateString('pt-BR');
+                const div = document.createElement('div');
+                div.className = 'preset-item';
+                div.innerHTML = `
+                    <span>${p.device} | ${p.so} | ${p.estilo} <small style="color:#70707c">(${data})</small></span>
+                    <div>
+                        <button onclick="carregarPreset(${p.id})" title="Ver">👁</button>
+                        <button onclick="copiarPreset(${p.id})" title="Copiar">📋</button>
+                        <button class="delete" onclick="deletarPreset(${p.id})" title="Excluir">🗑</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function carregarPreset(id) {
+            const presets = JSON.parse(localStorage.getItem('ABB_SENSI_PRESETS') || '[]');
+            const preset = presets.find(p => p.id === id);
+            if (!preset) return;
+
+            ultimaSensiGerada = preset;
+            document.getElementById('valGeral').textContent = preset.geral;
+            document.getElementById('valPV').textContent = preset.pv;
+            document.getElementById('val2x').textContent = preset.m2x;
+            document.getElementById('val4x').textContent = preset.m4x;
+            document.getElementById('valAWM').textContent = preset.awm;
+            document.getElementById('valCam').textContent = preset.cam;
+
+            const extrasPC = document.querySelectorAll('.sensi-pc-extra');
+            if (preset.tipo === 'pc') {
+                document.getElementById('valDpiMouse').textContent = preset.dpiMouse;
+                document.getElementById('valDpiEmulador').textContent = preset.dpiEmulador;
+                extrasPC.forEach(item => item.style.display = 'block');
+                document.getElementById('sensiDeviceTag').innerHTML = `<b>${preset.device}</b> | PC | ${preset.emulador} | ${preset.estilo}`;
+            } else {
+                document.getElementById('valDpiMouse').textContent = '--';
+                document.getElementById('valDpiEmulador').textContent = '--';
+                extrasPC.forEach(item => item.style.display = 'none');
+                document.getElementById('sensiDeviceTag').innerHTML = `<b>${preset.device}</b> | ${preset.so} | ${preset.estilo}`;
+            }
+
+            document.getElementById('sensiResult').classList.add('active');
+            mostrarToast('Preset carregado', 'success');
+        }
+
+        function copiarPreset(id) {
+            const presets = JSON.parse(localStorage.getItem('ABB_SENSI_PRESETS') || '[]');
+            const preset = presets.find(p => p.id === id);
+            if (!preset) return;
+            ultimaSensiGerada = preset;
+            copiarSensibilidade();
+        }
+
+        function deletarPreset(id) {
+            if (!confirm('Excluir este preset?')) return;
+            let presets = JSON.parse(localStorage.getItem('ABB_SENSI_PRESETS') || '[]');
+            presets = presets.filter(p => p.id !== id);
+            localStorage.setItem('ABB_SENSI_PRESETS', JSON.stringify(presets));
+            carregarPresets();
+            mostrarToast('Preset excluído', 'info');
+        }
+
+        function gerenciarHS(idAlvo, nomeAcao) {
+            if (document.getElementById(idAlvo).checked) {
+                document.querySelectorAll('.hs-switch').forEach(elemento => { if (elemento.id !== idAlvo) elemento.checked = false; });
+                adicionarLog(`Você ativou o ${nomeAcao}`, 'info');
+            } else { adicionarLog(`Você desativou o ${nomeAcao}`, 'info'); }
+        }
+
+        function logFuncao(nome, status) { adicionarLog(`${nome} ${status ? 'Ativado' : 'Desativado'}`, status ? 'success' : 'info'); }
+
+        function abrirJogo(packageName, nickJogo) {
+            adicionarLog(`Injetando dados e abrindo o ${nickJogo}...`, 'info');
+            const intentUrl = `android-app://${packageName}`;
+            window.location.href = intentUrl;
+            setTimeout(() => {
+                const containerFallback = document.createElement("a");
+                containerFallback.href = `intent://launch/#Intent;package=${packageName};end`;
+                containerFallback.click();
+            }, 250);
+        }
+
+        function adicionarLog(texto, tipo = 'default') {
+            const terminal = document.getElementById('logsBox');
+            const itemLog = document.createElement('div');
+            itemLog.className = 'log-entry' + (tipo !== 'default' ? ' ' + tipo : '');
+            itemLog.innerHTML = `<span class="timestamp">[${new Date().toLocaleTimeString('pt-BR')}]</span>${escapeHtml(texto)}`;
+            terminal.appendChild(itemLog);
+
+            while (terminal.children.length > MAX_LOGS) {
+                terminal.removeChild(terminal.firstChild);
+            }
+
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function mostrarToast(mensagem, tipo = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            toast.textContent = mensagem;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
